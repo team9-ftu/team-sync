@@ -5,30 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đăng nhập – Đại học Ngoại thương</title>
 <style>
-:root{--red:#b3161f;--red-l:#fdecec;--bg:#f6f4f4;--card:#fff;--text:#241618;--muted:#6d5c5e;--line:#e5dada;color-scheme:light}
-@media (prefers-color-scheme: dark){:root{--red:#ef5059;--red-l:#3a1a1d;--bg:#161011;--card:#201719;--text:#f4eaea;--muted:#b9a5a7;--line:#3a2b2d;color-scheme:dark}}
+:root{--red:#b3161f;--red-l:#fdecec;--bg:#f6f4f4;--card:#fff;--text:#241618;--muted:#6d5c5e;--line:#e5dada;--ok:#1b7f3b;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--red:#ef5059;--red-l:#3a1a1d;--bg:#161011;--card:#201719;--text:#f4eaea;--muted:#b9a5a7;--line:#3a2b2d;--ok:#5fd188;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
 header{background:#b3161f;color:#fff;border-bottom:4px solid #7d0c12}
-.bar{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.bar{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{width:54px;height:54px;border-radius:50%;background:#fff;object-fit:cover;flex:none}
 .brand b{display:block;text-transform:uppercase;letter-spacing:.02em}
 .brand span{font-size:.8rem;opacity:.9}
 .spacer{flex:1}
 .btn{background:#b3161f;color:#fff;border:0;border-radius:8px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
 .btn:hover{background:#8a0f16}
-.btn:disabled{opacity:.6}
+.btn:disabled{opacity:.6;cursor:wait}
 .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.7);padding:6px 12px}
 main{max-width:900px;margin:0 auto;padding:24px 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(120,20,26,.06);max-width:420px;margin:40px auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(120,20,26,.06);max-width:420px;margin:32px auto}
 .card.wide{max-width:none}
 h2{margin:0 0 6px;color:var(--red)}
+.tabs{display:flex;border-bottom:2px solid var(--line);margin-bottom:8px}
+.tab{flex:1;background:none;border:0;padding:10px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--red);border-color:var(--red)}
 label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 4px}
 input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
 input:focus{outline:2px solid var(--red);outline-offset:1px}
 .full{width:100%;margin-top:20px}
 .msg{min-height:1.3em;margin-top:12px;color:#c0392b;font-size:.9rem}
-.hint{color:var(--muted);font-size:.85rem}
+.msg.ok{color:var(--ok)}
+.hint{color:var(--muted);font-size:.85rem;margin:6px 0 0}
 .hidden{display:none!important}
 </style>
 </head>
@@ -41,13 +45,24 @@ input:focus{outline:2px solid var(--red);outline-offset:1px}
 </div></header>
 
 <main>
-  <section class="card" id="loginView">
-    <h2>Đăng nhập</h2>
-    <p class="hint">Nhập tài khoản được cấp để vào trang.</p>
+  <section class="card" id="authView">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tLogin" aria-selected="true">Đăng nhập</button>
+      <button class="tab" role="tab" id="tReg" aria-selected="false">Đăng ký</button>
+    </div>
+    <div id="nameWrap" class="hidden">
+      <label for="fn">Họ và tên</label>
+      <input id="fn" maxlength="50" autocomplete="name">
+    </div>
     <label for="u">Tên đăng nhập</label>
-    <input id="u" autocomplete="username" autocapitalize="none">
+    <input id="u" autocomplete="username" autocapitalize="none" maxlength="30">
     <label for="p">Mật khẩu</label>
-    <input id="p" type="password" autocomplete="current-password">
+    <input id="p" type="password" autocomplete="current-password" maxlength="64">
+    <div id="p2wrap" class="hidden">
+      <label for="p2">Nhập lại mật khẩu</label>
+      <input id="p2" type="password" autocomplete="new-password" maxlength="64">
+      <p class="hint">Tên đăng nhập 3–30 ký tự (chữ thường, số, dấu chấm hoặc gạch dưới). Mật khẩu tối thiểu 8 ký tự.</p>
+    </div>
     <button class="btn full" id="go">Đăng nhập</button>
     <div class="msg" id="msg" role="alert"></div>
   </section>
@@ -57,52 +72,90 @@ input:focus{outline:2px solid var(--red);outline-offset:1px}
     <p>Bạn đã đăng nhập thành công. Đây là khu vực dành cho thành viên.</p>
     <p class="hint">Chức năng đăng bài sẽ được bổ sung ở bước tiếp theo.</p>
   </section>
+  <p class="hint" style="text-align:center">Tài khoản được lưu trong trình duyệt của thiết bị này.</p>
 </main>
 
 <script>
-/* Danh sách tài khoản (mật khẩu được mã hóa SHA-256, không lưu chữ thường).
-   Muốn thêm tài khoản: mở file taohash.html, tạo dòng mới rồi dán vào đây. */
-var ACCOUNTS = {
-    "admin": "6ccb3272c2d6055a812ecca8366932e86a3b6c733e1f093e62458b4042fd2819",
-    "sinhvien": "e514ac25b6a46f009b1dbbf2c889eaf0076d3da44bd3f069f3266d56efeb433c"
-};
-
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var fails=0;
-  function save(v){try{sessionStorage.setItem('ftu_user',v)}catch(e){}}
-  function load(){try{return sessionStorage.getItem('ftu_user')}catch(e){return null}}
-  async function sha(t){
-    var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
-    return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+  var mode='login', fails=0, mem={};
+  var store={
+    get:function(k){try{var v=localStorage.getItem(k);return v===null?(mem[k]||null):v}catch(e){return mem[k]||null}},
+    set:function(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+  };
+  var session={
+    get:function(){try{return sessionStorage.getItem('ftu_user')}catch(e){return mem.s||null}},
+    set:function(v){mem.s=v;try{sessionStorage.setItem('ftu_user',v)}catch(e){}}
+  };
+  function accounts(){try{return JSON.parse(store.get('ftu_accounts'))||{}}catch(e){return {}}}
+  var hex=function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')};
+  async function derive(pw,salt){
+    var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256);
+    return hex(bits);
   }
+  function msg(t,ok){$('msg').textContent=t;$('msg').className='msg'+(ok?' ok':'')}
+
+  function setMode(m){
+    mode=m;
+    $('tLogin').setAttribute('aria-selected',m==='login');
+    $('tReg').setAttribute('aria-selected',m==='reg');
+    $('nameWrap').classList.toggle('hidden',m==='login');
+    $('p2wrap').classList.toggle('hidden',m==='login');
+    $('go').textContent=m==='login'?'Đăng nhập':'Tạo tài khoản';
+    $('p').autocomplete=m==='login'?'current-password':'new-password';
+    msg('');
+  }
+  $('tLogin').onclick=function(){setMode('login')};
+  $('tReg').onclick=function(){setMode('reg')};
+
   function show(user){
-    $('loginView').classList.toggle('hidden',!!user);
+    $('authView').classList.toggle('hidden',!!user);
     $('homeView').classList.toggle('hidden',!user);
     $('logout').classList.toggle('hidden',!user);
-    if(user)$('who').textContent=user;
+    if(user)$('who').textContent=user.name;
   }
-  async function login(){
-    var u=$('u').value.trim().toLowerCase(), p=$('p').value, m=$('msg');
-    m.textContent='';
-    if(!u||!p){m.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
+
+  async function submit(){
+    var u=$('u').value.trim().toLowerCase(), p=$('p').value;
+    msg('');
+    if(!/^[a-z0-9._]{3,30}$/.test(u))return msg('Tên đăng nhập gồm 3–30 ký tự: chữ thường không dấu, số, dấu chấm hoặc gạch dưới.');
+    if(p.length<8)return msg('Mật khẩu cần ít nhất 8 ký tự.');
     $('go').disabled=true;
     try{
-      var h=await sha('ftu:'+u+':'+p);
-      if(Object.prototype.hasOwnProperty.call(ACCOUNTS,u)&&ACCOUNTS[u]===h){
-        save(u);$('p').value='';fails=0;show(u);
+      var all=accounts();
+      if(mode==='reg'){
+        var name=$('fn').value.trim();
+        if(name.length<2)return msg('Vui lòng nhập họ và tên.');
+        if(p!==$('p2').value)return msg('Mật khẩu nhập lại không khớp.');
+        if(Object.prototype.hasOwnProperty.call(all,u))return msg('Tên đăng nhập này đã có người dùng.');
+        var salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+        all[u]={name:name,salt:salt,hash:await derive(p,salt),created:Date.now()};
+        store.set('ftu_accounts',JSON.stringify(all));
+        $('p').value=$('p2').value='';
+        setMode('login');
+        msg('Đăng ký thành công. Hãy đăng nhập bằng tài khoản vừa tạo.',true);
       }else{
-        fails++;
-        await new Promise(function(r){setTimeout(r,Math.min(fails,5)*600)});
-        m.textContent='Sai tên đăng nhập hoặc mật khẩu.';
+        var acc=Object.prototype.hasOwnProperty.call(all,u)?all[u]:null;
+        var ok=acc&&acc.hash===await derive(p,acc.salt);
+        if(!ok){
+          fails++;
+          await new Promise(function(r){setTimeout(r,Math.min(fails,5)*600)});
+          return msg('Sai tên đăng nhập hoặc mật khẩu.');
+        }
+        fails=0;session.set(u);$('p').value='';
+        show({name:acc.name});
       }
-    }catch(e){m.textContent='Trình duyệt không hỗ trợ đăng nhập. Hãy dùng Chrome hoặc Edge bản mới.'}
-    $('go').disabled=false;
+    }catch(e){msg('Trình duyệt không hỗ trợ chức năng này. Hãy dùng Chrome hoặc Edge bản mới.')}
+    finally{$('go').disabled=false}
   }
-  $('go').onclick=login;
-  ['u','p'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')login()})});
-  $('logout').onclick=function(){save('');show(null)};
-  show(load()||null);
+  $('go').onclick=submit;
+  ['fn','u','p','p2'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')submit()})});
+  $('logout').onclick=function(){session.set('');show(null);setMode('login')};
+
+  var cur=session.get(), all0=accounts();
+  if(cur&&all0[cur])show({name:all0[cur].name});else show(null);
+  setMode('login');
 })();
 </script>
 </body>
